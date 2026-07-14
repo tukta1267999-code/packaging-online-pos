@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>หน้าร้านออนไลน์ | Packaging Online POS Pro</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .store-layout{display:grid;grid-template-columns:1fr 380px;gap:18px}.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.product-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.product-card.promo{box-shadow:0 0 0 3px #ffd84d inset}.product-photo{aspect-ratio:1/1;background:#edf3f7;display:grid;place-items:center;overflow:hidden}.product-photo img{width:100%;height:100%;object-fit:cover}.product-content{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}.price{font-size:20px;font-weight:800}.cart-panel{position:sticky;top:88px;align-self:start}.cart-line{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.qty-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checkout-grid .full{grid-column:1/-1}.order-success{padding:14px;border:1px solid #7bd6a5;background:#ebfff4;border-radius:12px}.badge{display:inline-block;background:#fff1a8;padding:4px 8px;border-radius:99px;font-size:12px;font-weight:700}@media(max-width:1050px){.store-layout{grid-template-columns:1fr}.cart-panel{position:static}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.catalog{grid-template-columns:1fr}.checkout-grid{grid-template-columns:1fr}.checkout-grid .full{grid-column:auto}}</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">☀️</div><div><h1>หน้าร้านออนไลน์</h1><small>เลือกสินค้าและสั่งซื้อได้ด้วยตนเอง</small></div></div>
+  <div><a class="btn" href="index.html">หลังบ้าน</a> <span class="btn primary" id="cartCount">ตะกร้า 0</span></div>
+</header>
+<main>
+  <div id="storeBanner" class="card" style="margin-bottom:14px">กำลังเชื่อมต่อสินค้าออนไลน์…</div>
+  <div class="store-layout">
+    <section>
+      <div class="card" style="margin-bottom:14px">
+        <input id="storeSearch" class="input" placeholder="ค้นหาชื่อสินค้า รายละเอียด SKU หรือบาร์โค้ด">
+      </div>
+      <div id="catalog" class="catalog"></div>
+    </section>
+    <aside class="card cart-panel">
+      <h2 style="margin-top:0">ตะกร้าสินค้า</h2>
+      <div id="cartLines"><p class="muted">ยังไม่มีสินค้าในตะกร้า</p></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px"><span>ยอดสินค้า</span><strong id="subtotal">฿0</strong></div>
+      <div style="display:flex;justify-content:space-between"><span>ค่าจัดส่ง</span><strong id="shippingTotal">฿0</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:22px;margin-top:8px"><span>รวมชำระ</span><strong id="grandTotal">฿0</strong></div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+      <form id="checkoutForm" class="checkout-grid">
+        <label>ชื่อผู้สั่ง<input id="customerName" class="input" required></label>
+        <label>เบอร์โทร<input id="customerPhone" class="input" required></label>
+        <label class="full">วิธีรับสินค้า<select id="deliveryMethod" class="input"><option value="pickup">รับเองที่ร้าน</option><option value="delivery">จัดส่งถึงที่</option></select></label>
+        <label id="shippingFeeLabel" class="full hidden">ค่าจัดส่ง (บาท)<input id="shippingFee" class="input" type="number" min="0" step=".01" value="0"></label>
+        <label id="addressLabel" class="full hidden">ที่อยู่จัดส่ง<textarea id="customerAddress" class="input" rows="3"></textarea></label>
+        <label class="full">วิธีชำระเงิน<select id="paymentMethod" class="input"><option>โอนเงิน</option><option>เก็บเงินปลายทาง</option><option>ชำระที่ร้าน</option></select></label>
+        <label class="full">หมายเหตุ<textarea id="orderNotes" class="input" rows="2"></textarea></label>
+        <button class="btn primary wide full" type="submit">ยืนยันคำสั่งซื้อ</button>
+      </form>
+      <div id="orderSuccess" class="order-success hidden" style="margin-top:14px"></div>
+    </aside>
+  </div>
+</main>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="store.js"></script>
+</body>
+</html>
