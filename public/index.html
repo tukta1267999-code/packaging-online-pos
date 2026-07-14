@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packaging Online POS Pro</title><link rel="stylesheet" href="style.css">
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab-btn.active{background:var(--blue);color:#fff}.tab-pane{display:none}.tab-pane.active{display:block}
+.promo-row{background:#fff7bf}.danger-row{background:#ffe0e0}.warn{color:#b66a00;font-weight:700}.danger-text{color:#b00020;font-weight:700}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.form-grid .full{grid-column:1/-1}.images-preview{display:flex;gap:8px;flex-wrap:wrap}.images-preview img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">☀️</div><div><h1>Packaging Online POS Pro</h1><small>สินค้า • ราคา • สต๊อก • ยอดขายทุกสาขา</small></div></div>
+<div><a class="btn" href="pos.html">เปิด POS</a> <button class="btn primary" id="seedBtn">สร้างข้อมูลตัวอย่าง</button></div></header>
+<main>
+<div id="syncBanner" class="card" style="margin-bottom:14px">กำลังเชื่อมต่อ Firebase…</div>
+<section class="grid" id="stats"></section>
+<div class="tabs">
+ <button class="btn tab-btn active" data-tab="productsTab">สินค้า</button>
+ <button class="btn tab-btn" data-tab="stockTab">รับเข้า/สต๊อก</button>
+ <button class="btn tab-btn" data-tab="reportsTab">รายงาน</button>
+</div>
+<section id="productsTab" class="tab-pane active">
+ <section class="card">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+   <div><h2 style="margin:0">สินค้าและราคากลาง</h2><p class="muted">โปรโมชั่นไฮไลต์สีเหลือง • สินค้าไม่เคลื่อนไหวตรวจจากวันที่ขายล่าสุดเกิน 90 วัน</p></div>
+   <button class="btn primary" id="addProductBtn">+ เพิ่มสินค้า</button>
+  </div>
+  <input id="productSearch" class="input" placeholder="ค้นหาชื่อ รายละเอียด หรือบาร์โค้ด" style="margin:10px 0">
+  <div class="table-wrap"><table><thead><tr><th>สินค้า</th><th>รายละเอียด</th><th>บาร์โค้ด</th><th>ราคาทุน</th><th>% ปลีก</th><th>ราคาปลีก</th><th>% ส่ง</th><th>ราคาส่ง</th><th>วันหมดอายุ</th><th>สถานะ</th><th>หมายเหตุ</th><th>แก้ไข</th></tr></thead><tbody id="productsBody"></tbody></table></div>
+ </section>
+</section>
+<section id="stockTab" class="tab-pane">
+ <section class="card">
+  <h2>รับสินค้าเข้า</h2><p class="muted">ต้องกรอกราคาทุน ส่วนราคาปลีกและราคาส่งเว้นว่างได้ ระบบจะคงราคาเดิมไว้</p>
+  <form id="receiveForm" class="form-grid">
+   <label>สาขา<select id="receiveBranch" class="input" required></select></label>
+   <label>สินค้า<select id="receiveProduct" class="input" required></select></label>
+   <label>จำนวนรับเข้า<input id="receiveQty" class="input" type="number" min="1" required></label>
+   <label>ราคาทุนใหม่<input id="receiveCost" class="input" type="number" min="0" step=".01" required></label>
+   <label>ราคาปลีกใหม่ (เว้นว่าง = ราคาเดิม)<input id="receiveRetail" class="input" type="number" min="0" step=".01"></label>
+   <label>ราคาส่งใหม่ (เว้นว่าง = ราคาเดิม)<input id="receiveWholesale" class="input" type="number" min="0" step=".01"></label>
+   <div class="full"><button class="btn primary" type="submit">บันทึกรับสินค้าเข้า</button></div>
+  </form>
+ </section>
+ <section class="card" style="margin-top:16px"><h2>สต๊อกแยกสาขา</h2><div class="table-wrap"><table><thead><tr><th>สาขา</th><th>สินค้า</th><th>คงเหลือ</th><th>จุดแจ้งเตือน</th><th>สถานะ</th></tr></thead><tbody id="stocksBody"></tbody></table></div></section>
+</section>
+<section id="reportsTab" class="tab-pane">
+ <section class="card"><h2>ยอดขายล่าสุด</h2><div class="table-wrap"><table><thead><tr><th>เวลา</th><th>สาขา</th><th>เลขที่บิล</th><th>ประเภท</th><th>ยอดขาย</th><th>กำไร</th></tr></thead><tbody id="salesBody"></tbody></table></div></section>
+</section>
+</main>
+<div id="productModal" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:50;display:grid;place-items:center;padding:15px;overflow:auto">
+ <form id="productForm" class="card" style="width:min(850px,100%);max-height:95vh;overflow:auto">
+  <h2 id="formTitle">เพิ่มสินค้า</h2><input id="productId" type="hidden">
+  <div class="form-grid">
+   <label>ชื่อสินค้า<input class="input" id="name" required></label>
+   <label>SKU<input class="input" id="sku"></label>
+   <label class="full">รายละเอียดสินค้า<textarea class="input" id="details" rows="2"></textarea></label>
+   <label>บาร์โค้ด (พิมพ์หรือยิงเครื่องสแกน)<input class="input" id="barcode" autocomplete="off"></label>
+   <label>ประเภทสินค้า<select class="input" id="productType"><option value="general">สินค้าทั่วไป</option><option value="raw">วัตถุดิบ</option></select></label>
+   <label>ราคาทุน<input class="input" id="cost" type="number" step=".01" min="0"></label>
+   <label>% กำไรปลีก<input class="input" id="retailMargin" type="number" step=".01" min="0"></label>
+   <label>ราคาปลีก<input class="input" id="retailPrice" type="number" step=".01" min="0"></label>
+   <label>% กำไรส่ง<input class="input" id="wholesaleMargin" type="number" step=".01" min="0"></label>
+   <label>ราคาส่ง<input class="input" id="wholesalePrice" type="number" step=".01" min="0"></label>
+   <label>จุดแจ้งเตือนสินค้าใกล้หมด<input class="input" id="lowStockThreshold" type="number" min="0" value="5"></label>
+   <label>วันหมดอายุ<input class="input" id="expiryDate" type="date"></label>
+   <label>แจ้งเตือนก่อนหมดอายุ (วัน)<input class="input" id="expiryAlertDays" type="number" min="1" value="30"></label>
+   <label style="display:flex;align-items:center;gap:8px"><input id="promotion" type="checkbox"> สินค้านี้มีโปรโมชั่น</label>
+   <label class="full">หมายเหตุสินค้า<textarea class="input" id="notes" rows="2"></textarea></label>
+   <label class="full">รูปสินค้าได้หลายรูป (สูงสุด 4 รูป รูปละไม่เกิน 180KB)<input class="input" id="productImages" type="file" accept="image/*" multiple></label>
+   <div id="imagesPreview" class="images-preview full"></div>
+  </div><br>
+  <button class="btn primary" type="submit">บันทึกและซิงก์ทุกสาขา</button>
+  <button class="btn" type="button" id="closeModal">ปิด</button>
+ </form>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="admin.js"></script>
+</body></html>

@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // สำหรับทดลองเท่านั้น: ควรเปลี่ยนเป็น Authentication + สิทธิ์ตามบทบาทก่อนใช้งานจริง
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
